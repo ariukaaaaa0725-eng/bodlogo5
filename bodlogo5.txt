@@ -1,0 +1,173 @@
+def check_substring_pattern(string_list):
+    """
+    Check if the (n-1)th string is a proper substring of the nth string,
+    where n is the length of the list (checking the last pair).
+    
+    Based on the examples, this appears to check only the second-to-last
+    string against the last string in the list.
+    
+    A proper substring means:
+    - The substring is contained within the string
+    - The substring is not equal to the string (must be shorter)
+    
+    Args:
+        string_list: List of strings to check
+        
+    Returns:
+        bool: True if the condition is satisfied, False otherwise
+    """
+    if len(string_list) < 2:
+        return True  # No pairs to check
+    
+    # Check only the last pair: (n-1)th string vs nth string
+    n = len(string_list)
+    second_last = string_list[n-2]  # (n-1)th string (0-indexed: n-2)
+    last = string_list[n-1]         # nth string (0-indexed: n-1)
+    
+    # Check if second_last is a proper substring of last
+    return second_last in last and second_last != last
+
+
+def detailed_check(string_list):
+    """
+    Provide detailed analysis of the last pair for debugging.
+    
+    Args:
+        string_list: List of strings to analyze
+    """
+    print(f"Input: {string_list}")
+    print("Checking the (n-1)th vs nth string (last pair):")
+    print("-" * 60)
+    
+    if len(string_list) < 2:
+        print("Less than 2 strings - no pair to check")
+        return True
+    
+    n = len(string_list)
+    second_last = string_list[n-2]  # (n-1)th string
+    last = string_list[n-1]         # nth string
+    
+    is_substring = second_last in last
+    is_proper = second_last != last
+    is_valid = is_substring and is_proper
+    
+    print(f"n = {n} (length of list)")
+    print(f"(n-1)th string (index {n-2}): '{second_last}'")
+    print(f"nth string (index {n-1}): '{last}'")
+    print(f"Is '{second_last}' in '{last}'? {is_substring}")
+    print(f"Is '{second_last}' ≠ '{last}'? {is_proper}")
+    print(f"Is '{second_last}' a proper substring of '{last}'? {is_valid}")
+    
+    if not is_valid:
+        if not is_substring:
+            print(f"✗ '{second_last}' is not found in '{last}'")
+        elif not is_proper:
+            print(f"✗ '{second_last}' equals '{last}' (not proper)")
+    else:
+        print(f"✓ Valid - '{second_last}' is a proper substring of '{last}'")
+    
+    print(f"Result: {is_valid}")
+    print("-" * 60)
+    return is_valid
+
+
+# Test the function with the provided examples
+def test_function():
+    test_cases = [
+        (['a', 'abb', 'sfs', 'oo', 'de', 'sfde'], True),
+        (['a', 'abb', 'sfs', 'oo', 'ee', 'sfde'], False),
+        (['a', 'abb', 'sad', 'ooaaesdfe', 'sfsdfde', 'sfsd', 'sfsdf', 'qwrew'], False),
+        (['a', 'abb', 'sad', 'ooaaesdfe', 'sfsdfde', 'sfsd', 'sfsdf', 'qwsfsdfrew'], True)
+    ]
+    
+    print("Testing Substring Pattern Check:")
+    print("=" * 70)
+    
+    for i, (input_list, expected) in enumerate(test_cases, 1):
+        print(f"\nTest Case {i}:")
+        print("=" * 70)
+        
+        result = check_substring_pattern(input_list)
+        status = "✓" if result == expected else "✗"
+        
+        print(f"Status: {status}")
+        detailed_check(input_list)
+        
+        print(f"Expected: {expected}")
+        print(f"Got: {result}")
+        
+        if result != expected:
+            print("❌ MISMATCH!")
+        else:
+            print("✅ CORRECT!")
+
+
+def find_failing_pair(string_list):
+    """
+    Find the first pair that fails the substring condition.
+    
+    Args:
+        string_list: List of strings to check
+        
+    Returns:
+        tuple: (index, reason) of first failing pair, or (None, None) if all pass
+    """
+    for i in range(len(string_list) - 1):
+        current = string_list[i]
+        next_str = string_list[i + 1]
+        
+        if current not in next_str:
+            return (i, f"'{current}' not found in '{next_str}'")
+        elif current == next_str:
+            return (i, f"'{current}' equals '{next_str}' (not proper substring)")
+    
+    return (None, None)
+
+
+# Additional test cases and edge cases
+def test_edge_cases():
+    print("\n" + "=" * 70)
+    print("Testing Edge Cases:")
+    print("=" * 70)
+    
+    edge_cases = [
+        ([], "Empty list"),
+        (['single'], "Single string"),
+        (['a', 'a'], "Identical strings"),
+        (['ab', 'a'], "Reverse order"),
+        (['a', 'ab', 'abc'], "Growing strings"),
+        (['abc', 'bc', 'c'], "Shrinking substrings")
+    ]
+    
+    for case, description in edge_cases:
+        print(f"\n{description}: {case}")
+        result = check_substring_pattern(case)
+        print(f"Result: {result}")
+        
+        if len(case) >= 2:
+            fail_idx, reason = find_failing_pair(case)
+            if fail_idx is not None:
+                print(f"First failure at pair {fail_idx}: {reason}")
+
+
+# Run all tests
+if __name__ == "__main__":
+    test_function()
+    test_edge_cases()
+    
+    # Interactive example
+    print("\n" + "=" * 70)
+    print("Interactive Example:")
+    print("=" * 70)
+    
+    example = ['x', 'xy', 'xyz', 'xyzw']
+    print(f"Example: {example}")
+    result = check_substring_pattern(example)
+    print(f"Result: {result}")
+    
+    print("\nStep by step:")
+    for i in range(len(example) - 1):
+        curr = example[i]
+        next_str = example[i + 1]
+        valid = curr in next_str and curr != next_str
+        print(f"  '{curr}' is proper substring of '{next_str}': {valid}")
